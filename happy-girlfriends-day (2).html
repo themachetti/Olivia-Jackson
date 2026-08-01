@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Girlfriend's Day, My Love</title>
+<style>
+  :root{
+    --plum-deep: #2b1526;
+    --plum: #3a1e33;
+    --rose: #e8b4c0;
+    --rose-soft: #f4d9e0;
+    --gold: #cfa15e;
+    --gold-bright: #e6c07d;
+    --cream: #f7ede2;
+    --ink: #241019;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    background:var(--plum-deep);
+    font-family:'Cormorant Garamond', Georgia, serif;
+    color:var(--cream);
+    overflow-x:hidden;
+  }
+
+  /* ---------- Fonts (system fallback stack, no external dependency needed) ---------- */
+  .display{
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  }
+
+  /* ---------- Ambient background texture ---------- */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(232,180,192,0.10), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(207,161,94,0.10), transparent 45%),
+      linear-gradient(180deg, var(--plum-deep), var(--plum) 60%, var(--plum-deep));
+    z-index:-2;
+  }
+
+  /* Floating petals */
+  .petal{
+    position:fixed;
+    top:-5%;
+    width:14px;
+    height:14px;
+    background:var(--rose);
+    border-radius:0 60% 0 60%;
+    opacity:0.55;
+    z-index:-1;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0deg); }
+    100%{ transform:translateY(110vh) rotate(360deg); }
+  }
+
+  /* ---------- Intro / envelope screen ---------- */
+  #intro{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle at center, var(--plum) 0%, var(--plum-deep) 75%);
+    transition:opacity 1.1s ease, visibility 1.1s ease;
+    text-align:center;
+    padding:24px;
+  }
+  #intro.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .envelope{
+    width:120px;
+    height:86px;
+    position:relative;
+    margin-bottom:34px;
+    cursor:pointer;
+  }
+  .envelope-body{
+    position:absolute;
+    inset:0;
+    background:var(--gold);
+    border-radius:4px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  }
+  .envelope-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:0;
+    border-left:60px solid transparent;
+    border-right:60px solid transparent;
+    border-top:50px solid var(--gold-bright);
+    transform-origin:top;
+    transition:transform 0.6s ease;
+  }
+  .envelope:hover .envelope-flap{
+    transform:rotateX(-25deg);
+  }
+  .envelope-heart{
+    position:absolute;
+    top:38px; left:50%;
+    transform:translateX(-50%);
+    font-size:20px;
+    color:var(--plum-deep);
+  }
+  #intro h1{
+    font-size:clamp(22px, 4vw, 34px);
+    font-weight:600;
+    color:var(--rose-soft);
+    letter-spacing:0.02em;
+    margin-bottom:10px;
+  }
+  #intro p{
+    font-size:16px;
+    color:var(--gold-bright);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-family:Georgia, serif;
+  }
+
+  /* ---------- Main content ---------- */
+  main{
+    max-width:820px;
+    margin:0 auto;
+    padding:90px 24px 60px;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:Georgia, serif;
+    text-transform:uppercase;
+    letter-spacing:0.3em;
+    font-size:13px;
+    color:var(--gold);
+    margin-bottom:18px;
+  }
+
+  h1.hero{
+    font-size:clamp(36px, 7vw, 64px);
+    line-height:1.1;
+    font-weight:700;
+    color:var(--rose-soft);
+    margin-bottom:8px;
+  }
+
+  h1.hero .accent{
+    color:var(--gold-bright);
+    font-style:italic;
+  }
+
+  .subtitle{
+    font-size:clamp(18px, 2.4vw, 22px);
+    color:var(--cream);
+    opacity:0.85;
+    margin-bottom:50px;
+    font-style:italic;
+  }
+
+  /* ---------- Carousel ---------- */
+  .carousel-wrap{
+    position:relative;
+    width:100%;
+    max-width:640px;
+    margin:0 auto 20px;
+    aspect-ratio:4/5;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(207,161,94,0.25);
+    background:var(--plum);
+  }
+  .slide{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    transition:opacity 1.4s ease;
+  }
+  .slide.active{
+    opacity:1;
+  }
+  .slide img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  /* Placeholder styling — shows if a photo file is missing */
+  .slide .placeholder{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:10px;
+    background:linear-gradient(135deg, var(--plum) 0%, var(--plum-deep) 100%);
+    color:var(--rose-soft);
+  }
+  .slide .placeholder span.num{
+    font-family:'Playfair Display', serif;
+    font-size:48px;
+    color:var(--gold);
+    opacity:0.6;
+  }
+  .slide .placeholder span.label{
+    font-size:14px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    opacity:0.55;
+  }
+  .slide-caption{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    padding:22px 20px 18px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+    font-style:italic;
+    font-size:17px;
+    color:var(--rose-soft);
+    text-align:left;
+  }
+
+  .dots{
+    display:flex;
+    justify-content:center;
+    gap:9px;
+    margin:20px 0 50px;
+  }
+  .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:rgba(232,180,192,0.3);
+    cursor:pointer;
+    transition:background 0.3s ease, transform 0.3s ease;
+    border:none;
+  }
+  .dot.active{
+    background:var(--gold-bright);
+    transform:scale(1.3);
+  }
+
+  /* ---------- Letter ---------- */
+  .letter{
+    text-align:left;
+    background:rgba(247,237,226,0.03);
+    border:1px solid rgba(207,161,94,0.25);
+    border-radius:10px;
+    padding:clamp(24px, 5vw, 46px);
+    font-size:clamp(17px, 2vw, 20px);
+    line-height:1.85;
+    color:var(--cream);
+    position:relative;
+  }
+  .letter::before{
+    content:"“";
+    position:absolute;
+    top:-6px; left:18px;
+    font-family:'Playfair Display', serif;
+    font-size:80px;
+    color:var(--gold);
+    opacity:0.35;
+  }
+  .letter p{ margin-bottom:18px; }
+  .letter p:last-child{ margin-bottom:0; }
+  .signoff{
+    margin-top:26px;
+    font-style:italic;
+    color:var(--gold-bright);
+    text-align:right;
+    font-size:19px;
+  }
+
+  /* ---------- Music control ---------- */
+  #music-btn{
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    z-index:40;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background:var(--gold);
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    transition:transform 0.25s ease;
+  }
+  #music-btn:hover{ transform:scale(1.08); }
+  #music-btn svg{ width:22px; height:22px; fill:var(--plum-deep); }
+  .music-ring{
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:2px solid var(--gold-bright);
+    opacity:0;
+    animation:none;
+  }
+  #music-btn.playing .music-ring{
+    opacity:0.6;
+    animation:pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{ transform:scale(1); opacity:0.6; }
+    100%{ transform:scale(1.5); opacity:0; }
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 20px 60px;
+    font-size:13px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:rgba(247,237,226,0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .petal{ animation:none; display:none; }
+    .slide{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Floating petals (decorative, purely CSS) -->
+  <div class="petal" style="left:8%; animation-duration:14s; animation-delay:0s;"></div>
+  <div class="petal" style="left:22%; animation-duration:18s; animation-delay:2s;"></div>
+  <div class="petal" style="left:40%; animation-duration:12s; animation-delay:5s;"></div>
+  <div class="petal" style="left:60%; animation-duration:16s; animation-delay:1s;"></div>
+  <div class="petal" style="left:78%; animation-duration:20s; animation-delay:4s;"></div>
+  <div class="petal" style="left:90%; animation-duration:15s; animation-delay:7s;"></div>
+
+  <!-- Intro reveal screen -->
+  <div id="intro">
+    <div class="envelope" id="envelope">
+      <div class="envelope-body"></div>
+      <div class="envelope-heart">♥</div>
+      <div class="envelope-flap"></div>
+    </div>
+    <h1 class="display">A little something for you</h1>
+    <p>Tap the envelope to open</p>
+  </div>
+
+  <!-- Main content -->
+  <main>
+    <div class="eyebrow">Happy Girlfriend's Day</div>
+    <h1 class="hero display">To My <span class="accent">Wife</span>,<br>My Girlfriend </h1>
+    <p class="subtitle"> I get to call you both — and I love that.</p>
+
+    <div class="carousel-wrap" id="carousel">
+      <!-- Slide 1 -->
+      <div class="slide active">
+        <img src="photo1.jpeg" alt="Us">
+        <div class="slide-caption">The day I knew I was lucky.</div>
+      </div>
+      <!-- Slide 2 -->
+      <div class="slide">
+        <img src="photo2.jpeg" alt="Us">
+        <div class="slide-caption">Your laugh, my favorite sound.</div>
+      </div>
+      <!-- Slide 3 -->
+      <div class="slide">
+        <img src="photo3.jpeg" alt="Us">
+        <div class="slide-caption">Every ordinary day with you feels like a good one.</div>
+      </div>
+      <!-- Slide 4 -->
+      <div class="slide">
+        <img src="photo4.jpeg" alt="Us">
+        <div class="slide-caption">Us, always finding our way back to each other.</div>
+      </div>
+      <!-- Slide 5 -->
+      <div class="slide">
+        <img src="photo5.jpeg" alt="Us">
+        <div class="slide-caption">Here's to many more of these.</div>
+      </div>
+      <!-- Slide 6 -->
+      <div class="slide">
+        <img src="photo6.jpeg" alt="Us">
+        <div class="slide-caption">And here's to all the ones still ahead.</div>
+      </div>
+      <!-- Slide 7 -->
+      <div class="slide">
+        <img src="photo7.jpeg" alt="Us">
+        <div class="slide-caption">You and me, however many chapters come next.</div>
+      </div>
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="letter">
+      <p>I don't want today to pass without telling you something I don't say often enough: I am so grateful for you. Somewhere between the ordinary days and the big ones, you became the person I build my life around, and I don't take that for granted.</p>
+      <p>You're not just my girlfriend anymore — you're my wife — but today I still want to celebrate you the way I did back when we were only just beginning. Because that feeling never left. If anything, it just grew roots.</p>
+      <p>Thank you for choosing me, again and again, on the easy days and the hard ones. I love you more than these words can hold.</p>
+      <div class="signoff">Happy Girlfriend's Day, my love. — Always yours</div>
+    </div>
+  </main>
+
+  <footer>Made with love by GS, just for you</footer>
+
+  <!-- Music control -->
+  <button id="music-btn" aria-label="Play song">
+    <div class="music-ring"></div>
+    <svg id="music-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+
+  <!-- Replace song.mp3 with your chosen song file placed in the same folder as this HTML file -->
+  <audio id="bg-audio" src="song.mp3" loop></audio>
+
+  <script>
+    // ---------- Intro reveal ----------
+    const intro = document.getElementById('intro');
+    const envelope = document.getElementById('envelope');
+    const audio = document.getElementById('bg-audio');
+    const musicBtn = document.getElementById('music-btn');
+    const musicIcon = document.getElementById('music-icon');
+
+    envelope.addEventListener('click', () => {
+      intro.classList.add('hidden');
+      // Attempt to start music right after the user's first interaction
+      audio.play().then(() => {
+        musicBtn.classList.add('playing');
+        musicIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+      }).catch(() => {
+        // Autoplay might still be blocked on some browsers; user can press the button
+      });
+    });
+
+    // ---------- Music toggle ----------
+    musicBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        musicBtn.classList.add('playing');
+        musicIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'; // pause icon
+      } else {
+        audio.pause();
+        musicBtn.classList.remove('playing');
+        musicIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; // play icon
+      }
+    });
+
+    // ---------- Carousel ----------
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    let current = 0;
+    const intervalMs = 4000;
+    let timer;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => goTo(i));
+      dotsContainer.appendChild(dot);
+    });
+    const dots = document.querySelectorAll('.dot');
+
+    function goTo(index){
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+      resetTimer();
+    }
+
+    function next(){
+      goTo((current + 1) % slides.length);
+    }
+
+    function resetTimer(){
+      clearInterval(timer);
+      timer = setInterval(next, intervalMs);
+    }
+
+    resetTimer();
+  </script>
+
+</body>
+</html>
